@@ -45,9 +45,12 @@ taps-demo/
 
 ## 4. Kritischer Pfad + Verifikation
 
+- **Verifikationsergebnis Dual-Transport (Task 3, empirisch 2026-10-18):** Ein CTaps-Listener ist an genau EIN Protokoll gebunden (`ct_listener_new(..., protocol_impl)`, v0.3.0). Lösung: Server legt zwei Listener auf demselben Port an (TCP-Stream-Socket + QUIC-UDP-Socket — keine Kollision). Client-Racing bestätigt: `reliability=REQUIRE, multistreaming=PREFER` racet QUIC gegen TCP; gegen TCP-only-Server gewinnt TCP (Fallback), gegen QUIC-Server gewinnt QUIC.
+- **QUIC-Stall-Diagnose (wichtig für Übungsnutzung):** Der Client-Endpoint muss mit `ct_remote_endpoint_with_hostname()` angelegt werden — daraus leitet CTaps das TLS-SNI ab. Mit `with_ipv4()` bleibt der QUIC-Handshake nach dem ClientHello stehen (Server-Log: „Received packet for new QUIC cnx“ → Funkstille). Der Server-Listener braucht zusätzlich `ct_local_endpoint_with_interface(local, "lo")` (Muster aus `quic_listen_test.cpp`).
+- **QUIC-Close-Hang:** `ct_connection_close()` kann QUIC-Streams in half-closed Zustand zurücklassen (Paper §2, bekannte Limitation) — der Event-Loop beendet sich dann nie. Die Demo nutzt deshalb für QUIC `ct_connection_abort()`, für TCP graceful Close.
 - Toolchain-Lücke: hier fehlen `cmake/pkg-config/glib`; alles kommt aus devenv/nixpkgs — kein System-Install nötig.
 - Offene Verifikation zuerst (Advisory-Punkt): ob ein CTaps-Listener auf einem Port TCP und QUIC annimmt. Falls nein: Server mit zwei Listenern (TCP-Port + QUIC-Port), Client racet uber zwei Remote-Kandidaten — gleiche Story, minimal mehr Setup. Verifikation direkt nach Spec-Freigabe per Build + Echo-Run.
-- QUIC-Certs: self-signed per `openssl` im Task, Client mit `add_client_certificate` wie im Racing-Client; `RESOURCE_FOLDER`-Pfad auf `demo/certs` zeigen.
+- QUIC-Certs: Test-Zertifikate aus `third_party/ctaps/test/resources/{cert.pem,key.pem}` nach `demo/certs/` gespiegelt (bekannt grün mit CTaps); `gen-certs.sh` liegt als Alternative bei, Client lädt `cert.pem`/`key.pem` wie der Racing-Client.
 - Smoke-Test pro Station: Server starten -> Client sendet "ping" -> "pong" + Log des gewählten Protokolls; Race-Skript zeigt zusätzlich den Verlierer-Abbruch.
 - Kein Git-Repo bisher: `git init` + erster Commit des Specs; Remote `https://github.com/srieger1/taps-demo` (push erst nach User-Freigabe).
 - Mögliche spätere Nutzung: Basis für Übung in Advanced Computer Networks — User entscheidet nach Sicht der Demo, ob zu komplex für Studies; ggf. nur Demo in Vorlesung/seminaristischer Teil.
