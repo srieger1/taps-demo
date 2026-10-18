@@ -35,7 +35,14 @@ static void on_message_received(ct_connection_t* connection,
          ct_message_get_content(message),
          ct_connection_get_protocol_name(connection));
 
-  ct_connection_close(connection);
+  // QUIC-Close läuft über FIN und kann Streams in half-closed Zustand
+  // zurücklassen (Paper §2, bekannte CTaps-Limitation) — der Event-Loop
+  // beendet sich dann nie. Für QUIC deshalb Abort, für TCP graceful Close.
+  if (strcmp(ct_connection_get_protocol_name(connection), "QUIC") == 0) {
+    ct_connection_abort(connection);
+  } else {
+    ct_connection_close(connection);
+  }
 }
 
 static void on_ready(ct_connection_t* connection) {
@@ -103,19 +110,15 @@ int main(int argc, char* argv[]) {
   }
   ct_set_log_level(CT_LOG_INFO);
 
-  // Remote-Endpoint als IPv4-Adresse vorparsen, damit vor dem Racing keine
-  // DNS-Auflösung nötig ist (siehe taps_benchmark_racing_client.c).
-  in_addr_t ipv4_addr = inet_addr(host);
-  if (ipv4_addr == INADDR_NONE) {
-    fprintf(stderr, "[client] invalid IPv4 address: %s\n", host);
-    return 2;
-  }
+  // Remote-Endpoint über Hostname (wie im grünen quic_listen_test): daraus
+  // leitet CTaps das TLS-SNI ab. Mit with_ipv4() bleibt das SNI leer und der
+  // QUIC-Handshake bleibt auf der Serverseite stehen.
   ct_remote_endpoint_t* remote = ct_remote_endpoint_new();
   if (!remote) {
     fprintf(stderr, "[client] failed to allocate remote endpoint\n");
     return 1;
   }
-  ct_remote_endpoint_with_ipv4(remote, ipv4_addr);
+  ct_remote_endpoint_with_hostname(remote, host);
   ct_remote_endpoint_with_port(remote, port);
   const ct_remote_endpoint_t* remotes[] = {remote};
 
@@ -131,8 +134,8 @@ int main(int argc, char* argv[]) {
   ct_security_parameters_t* security = NULL;
   char cert_path[256];
   char key_path[256];
-  snprintf(cert_path, sizeof(cert_path), CERT_DIR "/client.crt");
-  snprintf(key_path, sizeof(key_path), CERT_DIR "/client.key");
+  snprintf(cert_path, sizeof(cert_path), CERT_DIR "/cert.pem");
+  snprintf(key_path, sizeof(key_path), CERT_DIR "/key.pem");
 
   switch (g_mode) {
     case MODE_TCP:

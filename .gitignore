@@ -10,6 +10,7 @@ build/
 # certs (generated, not committed)
 demo/certs/*
 !demo/certs/.gitkeep
+!demo/certs/gen-certs.sh
 
 # editor/OS
 *.swp

@@ -80,20 +80,29 @@ static int listen_on(uint16_t port, bool quic) {
     }
     char cert_path[256];
     char key_path[256];
-    snprintf(cert_path, sizeof(cert_path), CERT_DIR "/server.crt");
-    snprintf(key_path, sizeof(key_path), CERT_DIR "/server.key");
+    snprintf(cert_path, sizeof(cert_path), CERT_DIR "/cert.pem");
+    snprintf(key_path, sizeof(key_path), CERT_DIR "/key.pem");
     ct_security_parameters_add_server_certificate(security, cert_path, key_path);
     ct_security_parameters_add_alpn(security, ALPN);
   } else {
     ct_transport_properties_set_multistreaming(props, AVOID);
   }
 
+  // Wie im grünen quic_listen_test: Interface "lo" binden und einen
+  // Remote-Endpoint mit Hostname setzen — ohne das bleibt der QUIC-Listener
+  // nach dem ersten Paket stehen.
   ct_local_endpoint_t* local = ct_local_endpoint_new();
+  ct_local_endpoint_with_interface(local, "lo");
   ct_local_endpoint_with_port(local, port);
+
+  ct_remote_endpoint_t* listener_remote = ct_remote_endpoint_new();
+  ct_remote_endpoint_with_hostname(listener_remote, "127.0.0.1");
+
   const ct_local_endpoint_t* locals[] = {local};
+  const ct_remote_endpoint_t* remotes[] = {listener_remote};
 
   ct_preconnection_t* preconnection =
-      ct_preconnection_new(locals, 1, NULL, 0, props, security);
+      ct_preconnection_new(locals, 1, remotes, 1, props, security);
 
   ct_listener_callbacks_t listener_callbacks = {
     .connection_received = on_connection_received,
@@ -111,8 +120,11 @@ static int listen_on(uint16_t port, bool quic) {
     return rc;
   }
 
-  // Preconnection/Properties werden vom Listener kopiert; hier freigeben.
+  // Preconnection/Endpoints/Properties werden vom Listener deep-copy'd;
+  // hier freigeben.
   ct_transport_properties_free(props);
+  ct_local_endpoint_free(local);
+  ct_remote_endpoint_free(listener_remote);
   if (security) {
     ct_security_parameters_free(security);
   }
