@@ -1,0 +1,16 @@
+# devenv
+.devenv*
+result
+
+# build
+build/
+*.o
+*.so
+
+# certs (generated, not committed)
+demo/certs/*
+!demo/certs/.gitkeep
+
+# editor/OS
+*.swp
+.DS_Store
