@@ -52,6 +52,16 @@ static void on_listener_closed(ct_listener_t* listener) {
   ct_listener_free(listener);
 }
 
+static int g_listener_failures = 0;
+
+// CTaps meldet Bind-Fehler (z. B. "address already in use") hier — nicht über
+// den Rückgabewert von ct_preconnection_listen(). Ohne diesen Callback
+// endet ein zweiter Server still mit exit 0.
+static void on_listener_establishment_error(ct_listener_t* listener, int error_code) {
+  fprintf(stderr, "[server] listener failed to start: %s\n", strerror(-error_code));
+  g_listener_failures++;
+}
+
 static void on_connection_closed(ct_connection_t* connection) {
   ct_connection_free(connection);
 }
@@ -107,6 +117,7 @@ static int listen_on(uint16_t port, bool quic) {
   ct_listener_callbacks_t listener_callbacks = {
     .connection_received = on_connection_received,
     .listener_closed = on_listener_closed,
+    .establishment_error = on_listener_establishment_error,
   };
   ct_connection_callbacks_t connection_callbacks = {
     .closed = on_connection_closed,
@@ -181,6 +192,11 @@ int main(int argc, char* argv[]) {
   ct_start_event_loop();
 
   ct_close();
+  if (g_listener_failures > 0) {
+    fprintf(stderr, "[server] %d listener(s) failed to start — aborting\n",
+            g_listener_failures);
+    return 1;
+  }
   printf("[server] shut down\n");
   return 0;
 }
