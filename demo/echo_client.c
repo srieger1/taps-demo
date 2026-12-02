@@ -1,5 +1,7 @@
 // TAPS Demo: Echo-Client
 //
+// Aufbau inspiriert von third_party/ctaps/examples/example_client.c (MIT).
+//
 // Sendet "ping" an den Server und erwartet das Echo zurück. Der Transport
 // (TCP, QUIC oder Racing zwischen beiden) wird ausschließlich über die
 // TransportProperties gewählt — der Anwendungscode ist in allen Modi gleich.
