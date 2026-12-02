@@ -28,21 +28,42 @@ $ build/demo/echo_server --transports={tcp,quic,tcp+quic}   # Port 1234
 $ build/demo/echo_client --transport={tcp,quic,race}
 ```
 
-## Setup (NixOS / devenv)
+## Setup
 
 ```console
 $ git clone --recurse-submodules https://github.com/srieger1/taps-demo
 $ cd taps-demo
-$ direnv allow            # oder: devenv shell
 ```
 
 Erst-Build (einmalig mit Netz — FetchContent zieht libuv 1.48 + picoquic
-`d399d3a`); danach läuft alles offline auf Loopback:
+`d399d3a`); danach läuft alles offline auf Loopback.
+
+**Pfad A — Docker (empfohlen für WSL/Linux/macOS, kein Nix nötig):**
 
 ```console
-$ devenv tasks run build:ctaps   # CTaps-Bibliothek (skippt, wenn schon gebaut)
-$ devenv tasks run build:certs   # Self-Signed-Zertifikate für QUIC
-$ devenv tasks run build:demo    # echo_server + echo_client
+$ docker build -t acn-l5-taps:2026.10 .
+$ docker run -it --rm -v "$PWD":/taps-demo acn-l5-taps:2026.10
+container$ bash build.sh        # CTaps + Demo + Zertifikate (idempotent)
+container$ ./demo/run-1-tcp.sh  # Station 1 (usw.)
+```
+
+Unter macOS läuft Docker in einer arm64-VM (siehe OrbStack-Hinweis im ACN-Labs-README);
+das Image baut nativ arm64.
+
+**Pfad B — nativ (Ubuntu/WSL):**
+
+```console
+$ sudo apt-get install -y build-essential cmake ninja-build pkg-config \
+    libglib2.0-dev libssl-dev git
+$ bash build.sh
+$ ./demo/run-1-tcp.sh
+```
+
+**Pfad C — NixOS/devenv:**
+
+```console
+$ direnv allow            # oder: devenv shell
+$ devenv tasks run build:ctaps && devenv tasks run build:certs && devenv tasks run build:demo
 ```
 
 Der Server bindet für QUIC die Test-Zertifikate aus
