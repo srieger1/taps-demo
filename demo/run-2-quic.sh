@@ -12,8 +12,8 @@ if [[ ! -x $BIN/echo_server ]]; then
   echo "echo_server not built — run: devenv tasks run build" >&2
   exit 1
 fi
-if [[ ! -f demo/certs/server.crt ]]; then
-  echo "certificates missing — run: devenv tasks run certs" >&2
+if [[ ! -f demo/certs/cert.pem ]]; then
+  echo "certificates missing — run: bash build.sh (or bash demo/certs/gen-certs.sh)" >&2
   exit 3
 fi
 

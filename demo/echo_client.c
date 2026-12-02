@@ -151,8 +151,8 @@ int main(int argc, char* argv[]) {
 
       if (access(cert_path, R_OK) != 0 || access(key_path, R_OK) != 0) {
         fprintf(stderr,
-                "[client] certificates missing (need %s/%s) — run task `certs` "
-                "first\n",
+                "[client] certificates missing (need %s/%s) — run "
+                "`bash build.sh` (or `bash demo/certs/gen-certs.sh`)\n",
                 cert_path, key_path);
         ct_transport_properties_free(props);
         ct_remote_endpoint_free(remote);
