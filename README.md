@@ -53,7 +53,7 @@ und Aufgaben: `labsheet.md` im ACN-Labs-Repo (`L5_multipath_quic_taps/`).
 
 ```console
 $ docker build -t acn-l5-taps:2026.10 .
-$ docker run -it --rm -v "$PWD":/taps-demo acn-l5-taps:2026.10
+$ docker run -it --rm --user "$(id -u):$(id -g)" -v "$PWD":/taps-demo acn-l5-taps:2026.10
 container$ bash build.sh        # CTaps + Demo + Zertifikate (idempotent)
 container$ ./demo/run-1-tcp.sh  # Station 1 (usw.)
 ```
