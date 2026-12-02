@@ -4,7 +4,9 @@ Live-Demo zu **Transport Services (TAPS)** auf Basis von
 [CTaps](https://github.com/ikhovind/CTaps) — der ersten Open-Source-TAPS-Implementierung
 mit QUIC (Picoquic) — nach dem ANRW '26-Paper
 *„An Open Source Implementation of IETF Transport Services over QUIC, TCP and UDP“*
-(Hovind, Islam, Fairhurst, Welzl; Papier als `3822163.3827933.pdf` im Repo).
+(Hovind, Islam, Fairhurst, Welzl).
+Das Paper (© ACM, CC BY 4.0) liegt aus Urheberrechtsgründen nicht im Repo —
+frei abrufbar über den [DOI](https://doi.org/10.1145/3822163.3827933).
 
 Die Demo zeigt den Kern von TAPS: Die Anwendung sagt, **was** sie braucht
 (`TransportProperties`), nicht **womit** sie es bekommt. Derselbe Echo-Code läuft
@@ -68,7 +70,7 @@ Produktiv-Einsatz.**
 
 ## Links
 
-- Paper: `3822163.3827933.pdf` (ANRW '26) · [ACM DOI](https://doi.org/10.1145/3822163.3827933)
+- Paper (ANRW '26): [ACM DOI](https://doi.org/10.1145/3822163.3827933) · [IETF-Slides](https://datatracker.ietf.org/meeting/126/materials/slides-126-anrw-transport-and-media-an-open-source-implementation-of-ietf-transport-services-01)
 - CTaps: https://github.com/ikhovind/CTaps (gepinnt: Submodule `dfe3d8a1`, v0.3.0)
 - RFC 9621 ([Architecture](https://www.rfc-editor.org/info/rfc9621)) ·
   RFC 9622 ([API](https://www.rfc-editor.org/info/rfc9622)) ·

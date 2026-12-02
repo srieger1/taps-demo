@@ -15,3 +15,7 @@ demo/certs/*
 # editor/OS
 *.swp
 .DS_Store
+
+# paper (ACM copyright — local copy only, DOI in README)
+3822163.3827933.pdf
+*.pdf

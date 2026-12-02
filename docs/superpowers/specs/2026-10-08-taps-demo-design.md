@@ -5,7 +5,7 @@ Status: Freigegeben (2026-10-18). Station 3 bleibt drin. Implementierung über w
 ## 1. Verstandnis (korrigierbar)
 
 - Ziel: Live-Demo im Vortrag (20–30 Min), ein Laptop, offline-fähig uber Loopback.
-- Basis: CTaps aus dem Paper (C, QUIC via Picoquic + TCP/UDP via libuv). Paper: `3822163.3827933.pdf` (ANRW '26, Hovind et al.).
+- Basis: CTaps aus dem Paper (C, QUIC via Picoquic + TCP/UDP via libuv). Paper: ANRW '26, Hovind et al. ([DOI](https://doi.org/10.1145/3822163.3827933), © ACM, CC BY 4.0) — PDF aus Copyright-Gründen nicht im Repo.
 - Erfolg: lauffahig live, Protokollwahl und Racing sichtbar, Aha-Effekt ("gleicher Code, anderer Transport").
 - Annahmen: Build lauft vorab (fertige Binaries + Skripte); im Vortrag kein Compile-Marathon.
 - Ablage: `/home/flex/Dev/taps-demo`, als devenv (devenv 2.3.1 + direnv + Nix 2.34.8 vorhanden).
@@ -35,7 +35,7 @@ taps-demo/
     run-1-tcp.sh / run-2-quic.sh / run-3-racing.sh
   README.md                  # Setup (devenv shell), Build, Demo-Ablauf pro Station, Troubleshooting, Paper-Links
   docs/superpowers/specs/2026-10-08-taps-demo-design.md  # diese Datei
-  3822163.3827933.pdf        # liegt schon
+  # (Paper-PDF bleibt lokal, aus Copyright-Gründen nicht im Repo)
 ```
 
 - `devenv tasks`: `setup` (FetchContent-Cache vorab bauen — einziger Schritt mit Netz: libuv v1.48.0 + Picoquic-Pin), `certs`, `build`, `demo:tcp`, `demo:quic`, `demo:race`.
