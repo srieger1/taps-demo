@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-if [[ ! -d third_party/ctaps/.git ]]; then
+if [[ ! -f third_party/ctaps/include/ctaps.h ]]; then
   echo "CTaps-Submodule fehlt. Klonen mit --recurse-submodules oder:" >&2
   echo "  git submodule update --init --recursive" >&2
   exit 1
